@@ -1,4 +1,4 @@
-package com.ottawa.wastesorter.backend.ai
+package com.ottawa.wastesorter.rules.ai
 
 import com.ottawa.wastesorter.rules.Condition
 import com.ottawa.wastesorter.rules.ItemComponent
@@ -60,3 +60,6 @@ object AiResponseValidator {
         )
     }
 }
+
+/** L'IA a répondu, mais la réponse ne respecte pas le schéma attendu. */
+class InvalidAiResponseException(message: String) : RuntimeException(message)

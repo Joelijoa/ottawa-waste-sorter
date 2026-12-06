@@ -1,8 +1,8 @@
 package com.ottawa.wastesorter.backend
 
-import com.ottawa.wastesorter.backend.ai.AiResponseValidator
+import com.ottawa.wastesorter.rules.ai.AiResponseValidator
 import com.ottawa.wastesorter.backend.ai.ImageIdentifier
-import com.ottawa.wastesorter.backend.ai.InvalidAiResponseException
+import com.ottawa.wastesorter.rules.ai.InvalidAiResponseException
 import com.ottawa.wastesorter.rules.Condition
 import com.ottawa.wastesorter.rules.Destination
 import com.ottawa.wastesorter.rules.ItemComponent

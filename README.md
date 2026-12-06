@@ -1,7 +1,7 @@
 # Ottawa Waste Sorter
 
 Application Android native qui indique dans quel bac jeter un objet à Ottawa, à partir d'une photo
-(identification par Gemini, via un backend) ou d'une sélection manuelle (hors ligne).
+(identification par Gemini, directement avec votre clé API gratuite, ou via un backend facultatif) ou d'une sélection manuelle (hors ligne).
 
 | Module | Rôle | Technologies |
 |---|---|---|
@@ -32,9 +32,17 @@ En ligne de commande : `./gradlew :app:assembleDebug -PbackendUrl=https://votre-
 Copiez l'APK sur le téléphone, ouvrez-le et autorisez l'installation depuis cette source.
 Android 8.0 minimum.
 
-## Ce qui fonctionne sans serveur
-Guide de tri, recherche, tri manuel, historique, réglages, français et anglais.
-L'identification par photo nécessite le backend (voir `documentation/deploiement.md`).
+## Identification par photo : deux modes
+1. **Clé Gemini dans l'appli (recommandé, sans serveur).** Créez une clé gratuite sur
+   <https://aistudio.google.com/apikey> (sans activer la facturation sur son projet), puis
+   *Réglages → Clé API Gemini → coller → Tester → Enregistrer*. La clé est chiffrée sur le téléphone
+   (Android Keystore) et l'appli appelle Gemini directement. Consigne, schéma JSON, validation et règles
+   sont exactement ceux du backend (module `rules`, paquet `rules.ai`).
+2. **Serveur (avancé, facultatif).** Le backend Cloud Run garde la clé côté serveur
+   (voir `documentation/deploiement.md`). Il n'est utilisé que si aucune clé n'est enregistrée dans l'appli.
+
+Sans l'un ou l'autre, tout le reste fonctionne : guide de tri, recherche, tri manuel, historique, réglages, FR/EN.
+En niveau gratuit, Google peut utiliser les photos envoyées pour améliorer ses produits.
 
 ## Tests
 ```

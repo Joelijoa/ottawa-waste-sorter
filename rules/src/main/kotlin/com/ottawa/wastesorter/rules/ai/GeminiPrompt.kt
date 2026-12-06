@@ -1,4 +1,4 @@
-package com.ottawa.wastesorter.backend.ai
+package com.ottawa.wastesorter.rules.ai
 
 import com.ottawa.wastesorter.rules.Condition
 import com.ottawa.wastesorter.rules.Material
@@ -6,13 +6,61 @@ import com.ottawa.wastesorter.rules.ObjectType
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-/** Consigne et schéma de réponse imposés à Gemini (sortie JSON structurée uniquement). */
+/**
+ * Consigne, schéma de réponse et format de requête de l'API Gemini (sortie JSON structurée uniquement).
+ * Partagé par le backend et par l'application (mode « clé Gemini dans l'appli ») : une seule source.
+ */
 object GeminiPrompt {
+
+    const val DEFAULT_MODEL = "gemini-2.5-flash"
+    const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+
+    fun endpoint(model: String = DEFAULT_MODEL) = "$BASE_URL/models/$model:generateContent"
+
+    /** Corps de la requête generateContent : consigne + image en base64 + schéma imposé. */
+    fun requestBody(language: String, mimeType: String, imageBase64: String): JsonObject = buildJsonObject {
+        putJsonArray("contents") {
+            addJsonObject {
+                put("role", "user")
+                putJsonArray("parts") {
+                    addJsonObject { put("text", instructions(language)) }
+                    addJsonObject {
+                        putJsonObject("inlineData") {
+                            put("mimeType", mimeType)
+                            put("data", imageBase64)
+                        }
+                    }
+                }
+            }
+        }
+        putJsonObject("generationConfig") {
+            put("responseMimeType", "application/json")
+            put("responseSchema", responseSchema)
+            put("temperature", 0.1)
+        }
+    }
+
+    /** Texte JSON renvoyé par Gemini (concaténation des parties texte du premier candidat), ou null. */
+    fun extractText(body: JsonObject): String? = try {
+        body["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
+            ?.get("content")?.jsonObject
+            ?.get("parts")?.jsonArray
+            ?.mapNotNull { it.jsonObject["text"]?.jsonPrimitive?.contentOrNull }
+            ?.joinToString("")
+            ?.takeIf { it.isNotBlank() }
+    } catch (e: IllegalArgumentException) {
+        null
+    }
 
     fun instructions(language: String): String {
         val lang = if (language.lowercase().startsWith("fr")) "French" else "English"

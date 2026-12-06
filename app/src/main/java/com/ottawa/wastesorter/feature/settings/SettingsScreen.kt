@@ -28,6 +28,8 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Translate
@@ -56,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,6 +69,7 @@ import com.ottawa.wastesorter.BuildConfig
 import com.ottawa.wastesorter.R
 import com.ottawa.wastesorter.appContainer
 import com.ottawa.wastesorter.domain.model.AppSettings
+import com.ottawa.wastesorter.domain.model.IdentifyError
 import com.ottawa.wastesorter.domain.model.IdentifyException
 import com.ottawa.wastesorter.feature.identification.messageRes
 import com.ottawa.wastesorter.rules.OttawaRules2026
@@ -90,7 +94,7 @@ private enum class AppLanguage(val tag: String, val label: Int) {
     FRENCH("fr", R.string.settings_lang_fr),
 }
 
-private enum class SettingsDialog { LANGUAGE, SERVER, PRIVACY, CLEAR, ABOUT }
+private enum class SettingsDialog { LANGUAGE, GEMINI, SERVER, PRIVACY, CLEAR, ABOUT }
 
 /** Écran 11 — Réglages, et état S10 — dialogue « Effacer l'historique ». */
 @Composable
@@ -125,8 +129,15 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
         Group(stringResource(R.string.settings_group_identification)) {
             SettingRow(
+                Icons.Rounded.Key,
+                stringResource(R.string.settings_gemini),
+                settings.geminiKeyHint?.let { stringResource(R.string.settings_gemini_set, it) }
+                    ?: stringResource(R.string.settings_gemini_none),
+            ) { dialog = SettingsDialog.GEMINI }
+            Divider1()
+            SettingRow(
                 Icons.Rounded.Dns,
-                stringResource(R.string.settings_server),
+                stringResource(R.string.settings_server_advanced),
                 settings.backendUrl.ifBlank { stringResource(R.string.settings_server_none) },
             ) { dialog = SettingsDialog.SERVER }
         }
@@ -186,6 +197,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+        SettingsDialog.GEMINI -> GeminiKeyDialog(hasKey = settings.geminiKeyHint != null, onDismiss = { dialog = null })
         SettingsDialog.SERVER -> ServerDialog(initial = settings.backendUrl, onDismiss = { dialog = null })
         SettingsDialog.PRIVACY -> OwsDialog(onDismiss = { dialog = null }) {
             DialogTitle(stringResource(R.string.settings_privacy_title))
@@ -265,6 +277,96 @@ private fun OwsDialog(onDismiss: () -> Unit, content: @Composable androidx.compo
 
 @Composable
 private fun DialogTitle(text: String) = Text(text, style = OwsType.CardTitle, color = Ows.Charcoal)
+
+/** Mode sans serveur : clé API Gemini personnelle, chiffrée sur l'appareil (Android Keystore). */
+@Composable
+private fun GeminiKeyDialog(hasKey: Boolean, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val container = context.appContainer
+    val scope = rememberCoroutineScope()
+    val uri = LocalUriHandler.current
+    var key by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+    var ok by remember { mutableStateOf(false) }
+    var testing by remember { mutableStateOf(false) }
+
+    suspend fun test(): Boolean {
+        testing = true
+        val result = try {
+            container.identification.checkGeminiKey(key)
+            context.getString(R.string.settings_gemini_ok) to true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IdentifyException) {
+            context.getString(if (e.error == IdentifyError.InvalidKey) R.string.error_invalid_key else e.error.messageRes()) to false
+        } catch (e: Exception) {
+            context.getString(R.string.error_network) to false
+        }
+        status = result.first
+        ok = result.second
+        testing = false
+        return result.second
+    }
+
+    OwsDialog(onDismiss) {
+        Column(
+            Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DialogTitle(stringResource(R.string.settings_gemini))
+            Text(stringResource(R.string.settings_gemini_help), style = OwsType.Meta.copy(fontSize = 14.sp, lineHeight = 20.sp), color = Ows.Secondary)
+            SecondaryButton(
+                stringResource(R.string.settings_gemini_get), { uri.openUri(GEMINI_KEY_URL) },
+                Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Rounded.OpenInNew,
+            )
+            Box(
+                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).background(Ows.Surface)
+                    .border(2.dp, Ows.Green, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (key.isEmpty()) {
+                    Text(
+                        stringResource(if (hasKey) R.string.settings_gemini_replace_hint else R.string.settings_gemini_paste),
+                        style = OwsType.BodySmall, color = Ows.Muted,
+                    )
+                }
+                BasicTextField(
+                    value = key, onValueChange = { key = it.trim(); status = null; ok = false }, singleLine = true,
+                    textStyle = OwsType.BodySmall.copy(color = Ows.Charcoal), cursorBrush = SolidColor(Ows.Green),
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            status?.let { Text(it, style = OwsType.Meta, color = if (ok) Ows.Green else Ows.Danger) }
+            Text(stringResource(R.string.settings_gemini_privacy), style = OwsType.Meta.copy(fontSize = 12.sp, lineHeight = 17.sp), color = Ows.Muted)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SecondaryButton(
+                    stringResource(if (testing) R.string.settings_testing else R.string.settings_test),
+                    { scope.launch { test() } },
+                    Modifier.weight(1f),
+                    enabled = !testing && key.isNotBlank(),
+                )
+                PrimaryButton(stringResource(R.string.action_save), {
+                    scope.launch {
+                        if (ok || test()) {
+                            container.settings.setGeminiKey(key)
+                            onDismiss()
+                        }
+                    }
+                }, Modifier.weight(1f), enabled = !testing && key.isNotBlank())
+            }
+            if (hasKey) {
+                TextAction(stringResource(R.string.settings_gemini_remove), {
+                    scope.launch { container.settings.setGeminiKey(null) }
+                    onDismiss()
+                }, color = Ows.Danger)
+            }
+        }
+    }
+}
+
+private const val GEMINI_KEY_URL = "https://aistudio.google.com/apikey"
 
 /** Adresse du serveur d'identification (Cloud Run) + test de connexion. */
 @Composable

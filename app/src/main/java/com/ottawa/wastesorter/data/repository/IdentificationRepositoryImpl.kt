@@ -1,12 +1,14 @@
 package com.ottawa.wastesorter.data.repository
 
 import com.ottawa.wastesorter.core.network.ApiProvider
+import com.ottawa.wastesorter.core.network.GeminiDirectClient
 import com.ottawa.wastesorter.domain.model.IdentifyError
 import com.ottawa.wastesorter.domain.model.IdentifyException
 import com.ottawa.wastesorter.domain.repository.IdentificationRepository
 import com.ottawa.wastesorter.domain.repository.SettingsRepository
 import com.ottawa.wastesorter.rules.Condition
 import com.ottawa.wastesorter.rules.Material
+import com.ottawa.wastesorter.rules.ai.IdentificationLogic
 import com.ottawa.wastesorter.rules.api.ApiError
 import com.ottawa.wastesorter.rules.api.ApiFields
 import com.ottawa.wastesorter.rules.api.HealthResponse
@@ -22,6 +24,7 @@ import java.io.IOException
 class IdentificationRepositoryImpl(
     private val apiProvider: ApiProvider,
     private val settings: SettingsRepository,
+    private val gemini: GeminiDirectClient = GeminiDirectClient(),
 ) : IdentificationRepository {
 
     private val text = "text/plain".toMediaType()
@@ -32,6 +35,12 @@ class IdentificationRepositoryImpl(
         material: Material?,
         condition: Condition?,
     ): IdentifyResponse {
+        // 1) Mode sans serveur : clé Gemini personnelle enregistrée dans l'appli (prioritaire).
+        settings.geminiKey()?.takeIf { it.isNotBlank() }?.let { key ->
+            val ai = gemini.identify(key, jpeg, language)
+            return IdentificationLogic.respond(ai, manualMaterial = material, manualCondition = condition)
+        }
+        // 2) Mode avancé : serveur d'identification (Cloud Run).
         val api = apiProvider.api(settings.current().backendUrl)
             ?: throw IdentifyException(IdentifyError.NotConfigured)
 
@@ -53,6 +62,10 @@ class IdentificationRepositoryImpl(
     override suspend fun checkHealth(backendUrl: String): HealthResponse {
         val api = apiProvider.api(backendUrl) ?: throw IdentifyException(IdentifyError.NotConfigured)
         return call { api.health() }
+    }
+
+    override suspend fun checkGeminiKey(key: String) {
+        gemini.checkKey(key.trim())
     }
 
     private suspend fun <T> call(block: suspend () -> T): T = try {

@@ -3,7 +3,7 @@ package com.ottawa.wastesorter.backend
 import com.ottawa.wastesorter.backend.ai.AiUnavailableException
 import com.ottawa.wastesorter.backend.ai.GeminiClient
 import com.ottawa.wastesorter.backend.ai.ImageIdentifier
-import com.ottawa.wastesorter.backend.ai.InvalidAiResponseException
+import com.ottawa.wastesorter.rules.ai.InvalidAiResponseException
 import com.ottawa.wastesorter.backend.routes.IDENTIFY_RATE_LIMIT
 import com.ottawa.wastesorter.backend.routes.apiRoutes
 import com.ottawa.wastesorter.backend.routes.respondError

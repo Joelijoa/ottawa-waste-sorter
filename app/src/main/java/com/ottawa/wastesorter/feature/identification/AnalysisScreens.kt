@@ -210,7 +210,7 @@ private fun ErrorContent(
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (error) {
-                IdentifyError.NotConfigured ->
+                IdentifyError.NotConfigured, IdentifyError.InvalidKey ->
                     PrimaryButton(stringResource(R.string.nav_settings), onSettings, Modifier.fillMaxWidth(), icon = Icons.Rounded.Settings)
                 IdentifyError.InvalidImage ->
                     PrimaryButton(stringResource(R.string.unknown_retake), onRetake, Modifier.fillMaxWidth(), icon = Icons.Rounded.PhotoCamera)

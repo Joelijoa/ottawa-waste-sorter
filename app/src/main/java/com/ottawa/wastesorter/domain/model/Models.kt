@@ -33,11 +33,17 @@ data class AppSettings(
     val backendUrl: String,
     val saveThumbnails: Boolean,
     val recentSearches: List<String> = emptyList(),
+    /** 4 derniers caractères de la clé Gemini enregistrée, ou null s'il n'y en a pas. */
+    val geminiKeyHint: String? = null,
 )
 
 /** Erreurs d'identification présentées à l'utilisateur avec un message clair et une action. */
 sealed interface IdentifyError {
     data object NotConfigured : IdentifyError
+    /** La clé Gemini est refusée par Google (invalide, révoquée ou API non activée). */
+    data object InvalidKey : IdentifyError
+    /** Quota gratuit de Gemini atteint (par minute ou par jour). */
+    data object QuotaExceeded : IdentifyError
     data object Network : IdentifyError
     data object RateLimited : IdentifyError
     data object InvalidImage : IdentifyError

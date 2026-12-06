@@ -87,6 +87,8 @@ fun IdentifyError.messageRes(): Int = when (this) {
     IdentifyError.RateLimited -> R.string.error_rate_limited
     IdentifyError.InvalidImage -> R.string.error_invalid_image
     IdentifyError.AiUnavailable -> R.string.error_ai_unavailable
+    IdentifyError.InvalidKey -> R.string.error_invalid_key
+    IdentifyError.QuotaExceeded -> R.string.error_quota
     is IdentifyError.Server -> R.string.error_server
 }
 
@@ -95,5 +97,7 @@ fun IdentifyError.titleRes(): Int = when (this) {
     IdentifyError.NotConfigured -> R.string.error_not_configured_title
     IdentifyError.InvalidImage -> R.string.error_invalid_image_title
     IdentifyError.RateLimited -> R.string.error_rate_limited_title
+    IdentifyError.InvalidKey -> R.string.error_invalid_key_title
+    IdentifyError.QuotaExceeded -> R.string.error_quota_title
     else -> R.string.error_network_title
 }

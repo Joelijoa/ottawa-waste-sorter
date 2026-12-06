@@ -5,6 +5,7 @@ import android.content.Context
 import com.ottawa.wastesorter.core.common.ImageProcessor
 import com.ottawa.wastesorter.core.database.AppDatabase
 import com.ottawa.wastesorter.core.network.ApiProvider
+import com.ottawa.wastesorter.core.network.GeminiDirectClient
 import com.ottawa.wastesorter.data.local.SettingsDataStore
 import com.ottawa.wastesorter.data.repository.HistoryRepositoryImpl
 import com.ottawa.wastesorter.data.repository.IdentificationRepositoryImpl
@@ -33,7 +34,7 @@ class AppContainer(context: Context) {
     val engine = ClassificationEngine()
     val settings: SettingsRepository = SettingsDataStore(context)
     val history: HistoryRepository = HistoryRepositoryImpl(database.historyDao())
-    val identification: IdentificationRepository = IdentificationRepositoryImpl(apiProvider, settings)
+    val identification: IdentificationRepository = IdentificationRepositoryImpl(apiProvider, settings, GeminiDirectClient())
     val imageProcessor = ImageProcessor(context)
 
     val classifyManually = ClassifyManuallyUseCase(engine)

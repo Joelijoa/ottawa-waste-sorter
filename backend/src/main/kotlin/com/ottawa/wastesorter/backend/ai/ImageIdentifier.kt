@@ -9,6 +9,3 @@ interface ImageIdentifier {
 
 /** Le service d'IA n'a pas répondu correctement (réseau, quota, erreur HTTP). */
 class AiUnavailableException(message: String) : RuntimeException(message)
-
-/** L'IA a répondu, mais la réponse ne respecte pas le schéma attendu. */
-class InvalidAiResponseException(message: String) : RuntimeException(message)

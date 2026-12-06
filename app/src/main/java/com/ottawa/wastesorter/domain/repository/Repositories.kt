@@ -19,6 +19,9 @@ interface IdentificationRepository {
     ): IdentifyResponse
 
     suspend fun checkHealth(backendUrl: String): HealthResponse
+
+    /** Vérifie qu'une clé Gemini est acceptée par Google (sans analyser d'image). */
+    suspend fun checkGeminiKey(key: String)
 }
 
 interface HistoryRepository {
@@ -36,4 +39,8 @@ interface SettingsRepository {
     suspend fun setBackendUrl(url: String)
     suspend fun setSaveThumbnails(enabled: Boolean)
     suspend fun addRecentSearch(query: String)
+    /** Clé Gemini en clair (déchiffrée), ou null si aucune n'est enregistrée. */
+    suspend fun geminiKey(): String?
+    /** Enregistre (chiffrée) ou efface (null / vide) la clé Gemini. */
+    suspend fun setGeminiKey(key: String?)
 }
