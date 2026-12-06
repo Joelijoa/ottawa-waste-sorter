@@ -65,6 +65,8 @@
     <string name="error_invalid_image_title">This photo couldn\'t be read.</string>
     <string name="error_invalid_image">Take another photo of the item.</string>
     <string name="error_ai_unavailable">The identification service is temporarily unavailable. Try again or search manually.</string>
+    <string name="error_ai_unavailable_title">Gemini couldn\'t analyze this photo.</string>
+    <string name="error_detail">Details: %1$s</string>
     <string name="error_server">The server returned an error. Try again later.</string>
     <string name="unknown_title">We couldn\'t confidently identify this item.</string>
     <string name="unknown_text">The photo may be too dark or the item may be partly hidden.</string>

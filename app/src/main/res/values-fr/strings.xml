@@ -62,6 +62,8 @@
     <string name="error_invalid_image_title">Cette photo est illisible.</string>
     <string name="error_invalid_image">Prenez une autre photo de l\'objet.</string>
     <string name="error_ai_unavailable">Le service d\'identification est momentanément indisponible. Réessayez ou cherchez manuellement.</string>
+    <string name="error_ai_unavailable_title">Gemini n\'a pas pu analyser cette photo.</string>
+    <string name="error_detail">Détail : %1$s</string>
     <string name="error_server">Le serveur a renvoyé une erreur. Réessayez plus tard.</string>
     <string name="unknown_title">Nous n\'avons pas pu identifier cet objet avec certitude.</string>
     <string name="unknown_text">La photo est peut-être trop sombre ou l\'objet en partie caché.</string>

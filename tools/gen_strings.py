@@ -67,6 +67,8 @@ S = [
 ("error_invalid_image_title","This photo couldn't be read.","Cette photo est illisible."),
 ("error_invalid_image","Take another photo of the item.","Prenez une autre photo de l'objet."),
 ("error_ai_unavailable","The identification service is temporarily unavailable. Try again or search manually.","Le service d'identification est momentanément indisponible. Réessayez ou cherchez manuellement."),
+("error_ai_unavailable_title","Gemini couldn't analyze this photo.","Gemini n'a pas pu analyser cette photo."),
+("error_detail","Details: %1$s","Détail : %1$s"),
 ("error_server","The server returned an error. Try again later.","Le serveur a renvoyé une erreur. Réessayez plus tard."),
 # Unknown / low confidence
 ("unknown_title","We couldn't confidently identify this item.","Nous n'avons pas pu identifier cet objet avec certitude."),

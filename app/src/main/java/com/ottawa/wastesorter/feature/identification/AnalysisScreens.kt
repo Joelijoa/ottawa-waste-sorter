@@ -92,7 +92,7 @@ fun AnalysisScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val error = state.error
     if (error != null && !state.analyzing) {
-        ErrorContent(error, onClose = onCancel, onRetry = onRetry, onSearch = onSearch, onSettings = onSettings, onRetake = onRetake)
+        ErrorContent(error, state.errorDetail, onClose = onCancel, onRetry = onRetry, onSearch = onSearch, onSettings = onSettings, onRetake = onRetake)
         return
     }
 
@@ -184,6 +184,7 @@ private fun ScanningPhoto(photoUri: android.net.Uri?) {
 @Composable
 private fun ErrorContent(
     error: IdentifyError,
+    detail: String?,
     onClose: () -> Unit,
     onRetry: () -> Unit,
     onSearch: () -> Unit,
@@ -206,6 +207,12 @@ private fun ErrorContent(
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(error.titleRes()), style = OwsType.CardTitle.copy(fontSize = 24.sp, lineHeight = 30.sp), color = Ows.Charcoal, textAlign = TextAlign.Center)
                 Text(stringResource(error.messageRes()), style = OwsType.BodySmall, color = Ows.Secondary, textAlign = TextAlign.Center)
+                if (!detail.isNullOrBlank()) {
+                    Text(
+                        stringResource(R.string.error_detail, detail), style = OwsType.Meta.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                        color = Ows.Muted, textAlign = TextAlign.Center, maxLines = 4,
+                    )
+                }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

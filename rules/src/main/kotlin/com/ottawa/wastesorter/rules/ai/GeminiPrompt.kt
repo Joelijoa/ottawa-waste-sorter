@@ -62,6 +62,14 @@ object GeminiPrompt {
         null
     }
 
+    /** Raison d'arrêt du premier candidat (ex. SAFETY, MAX_TOKENS) ou blocage de la requête, pour le diagnostic. */
+    fun finishReason(body: JsonObject): String? = try {
+        body["candidates"]?.jsonArray?.firstOrNull()?.jsonObject?.get("finishReason")?.jsonPrimitive?.contentOrNull
+            ?: body["promptFeedback"]?.jsonObject?.get("blockReason")?.jsonPrimitive?.contentOrNull
+    } catch (e: IllegalArgumentException) {
+        null
+    }
+
     fun instructions(language: String): String {
         val lang = if (language.lowercase().startsWith("fr")) "French" else "English"
         return """

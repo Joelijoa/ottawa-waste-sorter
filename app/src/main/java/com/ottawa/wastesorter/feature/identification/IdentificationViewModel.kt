@@ -49,6 +49,7 @@ data class IdentificationUiState(
     val analysisStep: Int = 0,
     val slow: Boolean = false,
     val error: IdentifyError? = null,
+    val errorDetail: String? = null,
     val outcome: SortingOutcome? = null,
     val source: ResultSource = ResultSource.PHOTO,
     val saved: Boolean = false,
@@ -136,10 +137,10 @@ class IdentificationViewModel(private val container: AppContainer) : ViewModel()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IdentifyException) {
-                _state.update { it.copy(analyzing = false, error = e.error) }
+                _state.update { it.copy(analyzing = false, error = e.error, errorDetail = e.detail) }
             } catch (e: Exception) {
                 // Image illisible ou corrompue.
-                _state.update { it.copy(analyzing = false, error = IdentifyError.InvalidImage) }
+                _state.update { it.copy(analyzing = false, error = IdentifyError.InvalidImage, errorDetail = e.javaClass.simpleName + (e.message?.let { m -> ": " + m.take(120) } ?: "")) }
             } finally {
                 tickerJob?.cancel()
             }

@@ -51,4 +51,5 @@ sealed interface IdentifyError {
     data class Server(val code: String?) : IdentifyError
 }
 
-class IdentifyException(val error: IdentifyError) : Exception(error.toString())
+/** [detail] : précision technique courte (code HTTP, message de Google) affichée en petit pour le diagnostic. */
+class IdentifyException(val error: IdentifyError, val detail: String? = null) : Exception(detail ?: error.toString())

@@ -150,8 +150,15 @@ class ApiTest {
 
     @Test fun `confidence out of range is rejected`() {
         assertFailsWith<InvalidAiResponseException> {
-            AiResponseValidator.validate(biscuitBox.copy(confidence = 1.7))
+            AiResponseValidator.validate(biscuitBox.copy(confidence = 170.0))
         }
+        assertFailsWith<InvalidAiResponseException> {
+            AiResponseValidator.validate(biscuitBox.copy(confidence = -0.2))
+        }
+    }
+
+    @Test fun `percentage confidence is converted`() {
+        assertEquals(0.85, AiResponseValidator.validate(biscuitBox.copy(confidence = 85.0)).confidence, 1e-9)
     }
 
     @Test fun `prose instead of JSON is rejected`() {

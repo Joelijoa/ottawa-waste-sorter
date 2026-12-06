@@ -18,29 +18,37 @@ object AiResponseValidator {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun parse(rawText: String): AiIdentification {
-        val cleaned = rawText.trim()
+        val trimmed = rawText.trim()
             .removePrefix("```json").removePrefix("```")
             .removeSuffix("```")
             .trim()
+        // Tolère un éventuel texte autour de l'objet JSON.
+        val start = trimmed.indexOf('{')
+        val end = trimmed.lastIndexOf('}')
+        val cleaned = if (start >= 0 && end > start) trimmed.substring(start, end + 1) else trimmed
         val parsed = try {
             json.decodeFromString(AiIdentification.serializer(), cleaned)
         } catch (e: SerializationException) {
-            throw InvalidAiResponseException("AI response does not match the schema")
+            throw InvalidAiResponseException("AI response does not match the schema: ${e.message?.take(120)}")
         } catch (e: IllegalArgumentException) {
             throw InvalidAiResponseException("AI response does not match the schema")
         }
         return validate(parsed)
     }
 
-    fun validate(ai: AiIdentification): AiIdentification {
-        if (ai.objectName.isBlank()) throw InvalidAiResponseException("objectName is empty")
-        if (ai.confidence.isNaN() || ai.confidence !in 0.0..1.0) {
+    fun validate(input: AiIdentification): AiIdentification {
+        if (input.objectName.isBlank()) throw InvalidAiResponseException("objectName is empty")
+        if (input.confidence.isNaN() || input.confidence < 0.0 || input.confidence > 100.0) {
             throw InvalidAiResponseException("confidence must be between 0 and 1")
         }
-        if (ai.components.size > MAX_COMPONENTS) throw InvalidAiResponseException("too many components")
-        ai.components.forEach {
-            if (it.name.isBlank()) throw InvalidAiResponseException("component name is empty")
-        }
+        // Certains modèles répondent en pourcentage (ex. 85) : on ramène à 0–1.
+        val confidence = if (input.confidence > 1.0) input.confidence / 100.0 else input.confidence
+        // Trop de composants : on garde les premiers plutôt que de rejeter toute la réponse.
+        val ai = input.copy(
+            confidence = confidence,
+            components = input.components.take(MAX_COMPONENTS)
+                .map { if (it.name.isBlank()) it.copy(name = input.objectName) else it },
+        )
 
         val components = ai.components.ifEmpty {
             // Aucun composant listé : on retombe sur le matériau principal.

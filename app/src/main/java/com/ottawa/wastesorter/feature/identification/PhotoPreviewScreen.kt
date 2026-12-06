@@ -99,5 +99,6 @@ fun IdentifyError.titleRes(): Int = when (this) {
     IdentifyError.RateLimited -> R.string.error_rate_limited_title
     IdentifyError.InvalidKey -> R.string.error_invalid_key_title
     IdentifyError.QuotaExceeded -> R.string.error_quota_title
+    IdentifyError.AiUnavailable -> R.string.error_ai_unavailable_title
     else -> R.string.error_network_title
 }
