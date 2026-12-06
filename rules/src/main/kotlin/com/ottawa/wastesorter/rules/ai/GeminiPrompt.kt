@@ -22,7 +22,22 @@ import kotlinx.serialization.json.putJsonObject
  */
 object GeminiPrompt {
 
-    const val DEFAULT_MODEL = "gemini-2.5-flash"
+    const val DEFAULT_MODEL = "gemini-3.5-flash"
+
+    /**
+     * Modèles essayés dans l'ordre par l'application. Google retire régulièrement des modèles
+     * (« no longer available to new users ») : on passe au suivant si l'un est introuvable,
+     * sans niveau gratuit ou surchargé. Les alias « -latest » suivent les nouvelles versions.
+     */
+    val CANDIDATE_MODELS = listOf(
+        DEFAULT_MODEL,
+        "gemini-3.5-flash-lite",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash",
+    )
     const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
     fun endpoint(model: String = DEFAULT_MODEL) = "$BASE_URL/models/$model:generateContent"
@@ -46,7 +61,6 @@ object GeminiPrompt {
         putJsonObject("generationConfig") {
             put("responseMimeType", "application/json")
             put("responseSchema", responseSchema)
-            put("temperature", 0.1)
         }
     }
 

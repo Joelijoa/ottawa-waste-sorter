@@ -44,7 +44,7 @@ class GeminiDirectModeTest {
         val config = body["generationConfig"]!!.jsonObject
         assertEquals("application/json", config["responseMimeType"]!!.jsonPrimitive.content)
         assertNotNull(config["responseSchema"])
-        assertTrue(GeminiPrompt.endpoint().endsWith("/models/gemini-2.5-flash:generateContent"))
+        assertTrue(GeminiPrompt.endpoint().endsWith("/models/gemini-3.5-flash:generateContent"))
     }
 
     @Test

@@ -25,7 +25,7 @@ gcloud run deploy waste-sorter-backend \
   --region northamerica-northeast1 \
   --allow-unauthenticated \
   --set-secrets GEMINI_API_KEY=gemini-api-key:latest \
-  --set-env-vars GEMINI_MODEL=gemini-2.5-flash,RATE_LIMIT_PER_MINUTE=20 \
+  --set-env-vars GEMINI_MODEL=gemini-3.5-flash,RATE_LIMIT_PER_MINUTE=20 \
   --memory 512Mi --max-instances 3
 ```
 `--source .` envoie le projet à Cloud Build, qui construit l'image à partir du `Dockerfile` situé à la racine

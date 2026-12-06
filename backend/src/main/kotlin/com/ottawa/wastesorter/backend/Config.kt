@@ -16,7 +16,7 @@ data class AppConfig(
         fun fromEnv(env: Map<String, String> = System.getenv()): AppConfig = AppConfig(
             port = env["PORT"]?.toIntOrNull() ?: 8080,
             geminiApiKey = env["GEMINI_API_KEY"]?.takeIf { it.isNotBlank() },
-            geminiModel = env["GEMINI_MODEL"]?.takeIf { it.isNotBlank() } ?: "gemini-2.5-flash",
+            geminiModel = env["GEMINI_MODEL"]?.takeIf { it.isNotBlank() } ?: com.ottawa.wastesorter.rules.ai.GeminiPrompt.DEFAULT_MODEL,
             maxUploadBytes = env["MAX_UPLOAD_BYTES"]?.toLongOrNull() ?: (4L * 1024 * 1024),
             rateLimitPerMinute = env["RATE_LIMIT_PER_MINUTE"]?.toIntOrNull() ?: 20,
             minConfidence = env["MIN_CONFIDENCE"]?.toDoubleOrNull() ?: 0.6,
