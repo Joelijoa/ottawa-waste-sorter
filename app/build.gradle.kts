@@ -8,6 +8,9 @@ plugins {
 
 val backendUrl: String = (project.findProperty("backendUrl") as String?).orEmpty()
 
+// Numéro de build GitHub Actions (build-14, build-15…) : chaque APK publié a une version plus récente.
+val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.ottawa.wastesorter"
     compileSdk = 35
@@ -16,8 +19,8 @@ android {
         applicationId = "com.ottawa.wastesorter"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // URL du backend Cloud Run, modifiable ensuite dans les Réglages de l'application.
